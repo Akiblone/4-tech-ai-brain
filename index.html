@@ -98,7 +98,7 @@ async function send(){
  status.textContent="AI Thinking...";
 
  try{
-  const res=await fetch("https://YOUR-RENDER-URL/chat",{
+  const res=await fetch("https://four-tech-ai-brain.onrender.com/chat",{
    method:"POST",
    headers:{"Content-Type":"application/json"},
    body:JSON.stringify({message:question})
