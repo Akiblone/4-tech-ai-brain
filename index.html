@@ -1,0 +1,141 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4-TECH AI BRAIN 2.0</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080d18;color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ background:#111d32;padding:17px;
+ display:flex;align-items:center;gap:12px;
+ border-bottom:1px solid #263b59;
+}
+.logo{
+ background:#087cff;padding:13px;
+ border-radius:12px;font-weight:bold;
+}
+header h2{margin:0;font-size:19px}
+header small{color:#48d9a0}
+main{
+ max-width:850px;margin:auto;padding:20px;
+ height:calc(100vh - 155px);
+ overflow-y:auto;
+}
+.welcome{text-align:center;margin-top:70px}
+.welcome h1{color:#36aaff}
+.msg{
+ padding:14px;margin:14px 0;
+ border-radius:14px;line-height:1.6;
+ white-space:pre-wrap;
+}
+.user{background:#1455a0;margin-left:35%}
+.ai{background:#17263e;margin-right:10%}
+footer{
+ position:fixed;bottom:0;width:100%;
+ background:#111d32;padding:14px;
+}
+.controls{
+ max-width:850px;margin:auto;
+ display:flex;gap:8px;
+}
+input{
+ flex:1;min-width:0;padding:14px;
+ background:#080d18;color:white;
+ border:1px solid #354968;border-radius:12px;
+ font-size:16px;
+}
+button{
+ background:#087cff;color:white;border:0;
+ border-radius:12px;padding:12px;
+ font-size:18px;
+}
+#status{text-align:center;color:#91a6c4;font-size:12px;margin-top:8px}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">4T</div>
+ <div>
+  <h2>4-TECH AI BRAIN 2.0</h2>
+  <small>Mobile Repair Intelligence System</small>
+ </div>
+</header>
+
+<main id="chat">
+ <div class="welcome" id="welcome">
+  <h1>4-TECH AI BRAIN</h1>
+  <p>Your Advanced Mobile Repair Assistant</p>
+  <p>iPhone | Android | PCB | Hardware | Software</p>
+  <p>Ask your technical question below.</p>
+ </div>
+</main>
+
+<footer>
+ <div class="controls">
+  <input id="msg" placeholder="Ask your repair question...">
+  <button onclick="voice()">🎤</button>
+  <button onclick="send()">➤</button>
+ </div>
+ <div id="status">Ready</div>
+</footer>
+
+<script>
+async function send(){
+ const input=document.getElementById("msg");
+ const question=input.value.trim();
+ if(!question)return;
+
+ document.getElementById("welcome")?.remove();
+ add(question,"user");
+ input.value="";
+ const status=document.getElementById("status");
+ status.textContent="AI Thinking...";
+
+ try{
+  const res=await fetch("https://YOUR-RENDER-URL/chat",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({message:question})
+  });
+  if(!res.ok)throw new Error("Server error "+res.status);
+  const data=await res.json();
+  const answer=data.reply || data.response;
+  if(!answer)throw new Error("No AI response");
+  add(answer,"ai");
+  status.textContent="Connected";
+ }catch(e){
+  add("Server not connected yet. Backend setup is required.","ai");
+  status.textContent="Waiting for server";
+ }
+}
+function add(text,type){
+ const el=document.createElement("div");
+ el.className="msg "+type;
+ el.textContent=text;
+ const chat=document.getElementById("chat");
+ chat.appendChild(el);
+ chat.scrollTop=chat.scrollHeight;
+}
+function voice(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){alert("Voice recognition not supported");return}
+ const r=new SR();
+ r.lang="en-IN";
+ r.onresult=e=>{
+  document.getElementById("msg").value=e.results[0][0].transcript;
+  send();
+ };
+ r.start();
+}
+document.getElementById("msg").addEventListener("keydown",e=>{
+ if(e.key==="Enter")send();
+});
+</script>
+</body>
+</html>
